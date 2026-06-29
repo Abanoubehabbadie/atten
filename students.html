@@ -1,0 +1,58 @@
+{% include 'partials/header.html' %}
+<h1>Students</h1>
+<div class="card">
+  <h2>Add Student</h2>
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+  <form method="POST" action="/students" class="inline-form">
+    <div class="form-group">
+      <label for="student_id">Student ID</label>
+      <input type="text" id="student_id" name="student_id" required placeholder="e.g. S12345">
+    </div>
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" required placeholder="e.g. John Doe">
+    </div>
+    <div class="form-group">
+      <label for="email">Email (optional)</label>
+      <input type="email" id="email" name="email" placeholder="john@example.com">
+    </div>
+    <div class="form-group">
+      <label for="section_id">Section</label>
+      <select id="section_id" name="section_id" required>
+        <option value="">-- Select Section --</option>
+        {% for s in sections %}
+          <option value="{{ s.id }}">{{ s.name }} — {{ s.subject_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Student</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Student List</h2>
+  {% if students|length == 0 %}
+    <p class="empty-state">No students yet.</p>
+  {% else %}
+    <div class="list">
+      {% for st in students %}
+        <div class="list-item">
+          <div>
+            <strong>{{ st.name }}</strong>
+            <span class="badge">{{ st.student_id }}</span>
+            <small>{{ st.section_name }} — {{ st.subject_name }}</small>
+          </div>
+          <div class="list-actions">
+            <a href="/students/qr/{{ st.id }}" class="btn btn-secondary btn-sm">QR</a>
+            <form method="POST" action="/students/delete/{{ st.id }}" style="margin:0">
+              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this student?')">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% include 'partials/footer.html' %}

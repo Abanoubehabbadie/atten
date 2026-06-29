@@ -1,0 +1,42 @@
+{% include 'partials/header.html' %}
+<h1>Take Attendance</h1>
+<div class="card">
+  <h2>{{ section.subject_name }} — {{ section.name }}</h2>
+  <p class="text-muted">{{ today }}</p>
+</div>
+
+<form method="POST" action="/attendance/take/{{ section.id }}" id="attendanceForm">
+  <div class="card">
+    {% if students|length == 0 %}
+      <p class="empty-state">No students in this section. <a href="/students">Add students</a> first.</p>
+    {% else %}
+      <div class="attendance-list">
+        {% for st in students %}
+          <div class="attendance-row">
+            <div class="attendance-info">
+              <strong>{{ st.name }}</strong>
+              <span class="badge">{{ st.student_id }}</span>
+            </div>
+            <div class="attendance-options">
+              <label class="radio-label {% if recorded.get(st.id|string) == 'present' %}selected-present{% endif %}">
+                <input type="radio" name="status[{{ st.id }}]" value="present" {% if recorded.get(st.id|string) == 'present' %}checked{% endif %} required>
+                Present
+              </label>
+              <label class="radio-label {% if recorded.get(st.id|string) == 'absent' %}selected-absent{% endif %}">
+                <input type="radio" name="status[{{ st.id }}]" value="absent" {% if recorded.get(st.id|string) == 'absent' %}checked{% endif %}>
+                Absent
+              </label>
+              <label class="radio-label {% if recorded.get(st.id|string) == 'late' %}selected-late{% endif %}">
+                <input type="radio" name="status[{{ st.id }}]" value="late" {% if recorded.get(st.id|string) == 'late' %}checked{% endif %}>
+                Late
+              </label>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Save Attendance</button>
+    {% endif %}
+  </div>
+</form>
+<a href="/attendance" class="btn btn-secondary">Back to Records</a>
+{% include 'partials/footer.html' %}

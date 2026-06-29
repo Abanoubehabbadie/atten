@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>{% if title %}{{ title }} — {% endif %}Attendance Tracker</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  {% if user is defined %}
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <a href="/dashboard" class="nav-brand">Attendance</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/subjects">Subjects</a>
+        <a href="/sections">Sections</a>
+        <a href="/students">Students</a>
+        <a href="/attendance">Attendance</a>
+        <a href="/logout" class="nav-logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+  <main class="container">

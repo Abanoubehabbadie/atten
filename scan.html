@@ -1,0 +1,105 @@
+{% include 'partials/header.html' %}
+<h1>QR Scanner</h1>
+<div class="card">
+  <h2>{{ section.subject_name }} — {{ section.name }}</h2>
+  <p class="text-muted">Point the camera at a student's QR code to mark them present.</p>
+</div>
+
+<div class="card">
+  <div id="qr-scanner" style="width:100%;max-width:500px;margin:0 auto;"></div>
+  <div id="scan-result" class="scan-result"></div>
+  <div id="scan-error" class="alert alert-error" style="display:none"></div>
+</div>
+
+<div class="card">
+  <h3>Manually Enter QR Token</h3>
+  <form id="manualForm" class="inline-form">
+    <div class="form-group">
+      <input type="text" id="manualToken" placeholder="Paste or type QR token here">
+    </div>
+    <button type="submit" class="btn btn-primary">Mark Present</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Today's Scan Log</h3>
+  <div id="scan-log">
+    <p class="empty-state">No scans yet.</p>
+  </div>
+</div>
+
+<a href="/attendance" class="btn btn-secondary">Back to Attendance</a>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const sectionId = {{ section.id }};
+
+function addToLog(name, studentId) {
+  const log = document.getElementById('scan-log');
+  const empty = log.querySelector('.empty-state');
+  if (empty) empty.remove();
+  const entry = document.createElement('div');
+  entry.className = 'list-item';
+  entry.innerHTML = '<div><strong>' + name + '</strong><span class="badge">' + studentId + '</span></div><span class="status status-present">present</span>';
+  log.prepend(entry);
+}
+
+function showResult(msg, isError) {
+  const el = document.getElementById('scan-result');
+  el.textContent = msg;
+  el.className = 'scan-result' + (isError ? ' scan-error' : ' scan-success');
+  if (isError) {
+    const errEl = document.getElementById('scan-error');
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+    setTimeout(() => { errEl.style.display = 'none'; }, 3000);
+  }
+}
+
+function markAttendance(qrToken) {
+  fetch('/attendance/scan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ qr_token: qrToken, section_id: sectionId })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      showResult(data.student.name + ' marked present!', false);
+      addToLog(data.student.name, data.student.student_id);
+    } else {
+      showResult(data.error, true);
+    }
+  })
+  .catch(err => showResult('Network error', true));
+}
+
+document.getElementById('manualForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const token = document.getElementById('manualToken').value.trim();
+  if (token) markAttendance(token);
+});
+
+function startScanner() {
+  const html5QrCode = new Html5Qrcode("qr-scanner");
+  html5QrCode.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 250, height: 250 } },
+    qrMessage => {
+      try {
+        const data = JSON.parse(qrMessage);
+        if (data.token) markAttendance(data.token);
+      } catch (e) {
+        markAttendance(qrMessage);
+      }
+    },
+    () => {}
+  ).catch(err => {
+    document.getElementById('scan-error').textContent = 'Camera error: ' + err + '. Try manual entry.';
+    document.getElementById('scan-error').style.display = 'block';
+  });
+}
+
+startScanner();
+</script>
+{% include 'partials/footer.html' %}

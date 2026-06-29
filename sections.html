@@ -1,0 +1,48 @@
+{% include 'partials/header.html' %}
+<h1>Sections</h1>
+<div class="card">
+  <h2>Add Section</h2>
+  <form method="POST" action="/sections" class="inline-form">
+    <div class="form-group">
+      <label for="name">Section Name</label>
+      <input type="text" id="name" name="name" required placeholder="e.g. Section A">
+    </div>
+    <div class="form-group">
+      <label for="subject_id">Subject</label>
+      <select id="subject_id" name="subject_id" required>
+        <option value="">-- Select Subject --</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="schedule">Schedule (optional)</label>
+      <input type="text" id="schedule" name="schedule" placeholder="e.g. Mon 10-12AM">
+    </div>
+    <button type="submit" class="btn btn-primary">Add Section</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Section List</h2>
+  {% if sections|length == 0 %}
+    <p class="empty-state">No sections yet. Add subjects first, then create sections.</p>
+  {% else %}
+    <div class="list">
+      {% for s in sections %}
+        <div class="list-item">
+          <div>
+            <strong>{{ s.name }}</strong>
+            <span class="badge">{{ s.subject_name }}</span>
+            {% if s.schedule %}<small>{{ s.schedule }}</small>{% endif %}
+          </div>
+          <form method="POST" action="/sections/delete/{{ s.id }}" style="margin:0">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this section?')">Delete</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% include 'partials/footer.html' %}

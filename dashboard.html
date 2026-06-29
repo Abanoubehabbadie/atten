@@ -1,0 +1,31 @@
+{% include 'partials/header.html' %}
+<h1>Welcome, {{ user }}</h1>
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-number">{{ subjects|length }}</div>
+    <div class="stat-label">Subjects</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ sections|length }}</div>
+    <div class="stat-label">Sections</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ total_students }}</div>
+    <div class="stat-label">Students</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ today_attendance }}</div>
+    <div class="stat-label">Today's Attendance</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Quick Actions</h2>
+  <div class="quick-actions">
+    <a href="/subjects" class="btn btn-secondary">Manage Subjects</a>
+    <a href="/sections" class="btn btn-secondary">Manage Sections</a>
+    <a href="/students" class="btn btn-secondary">Manage Students</a>
+    <a href="/attendance" class="btn btn-primary">Take Attendance</a>
+  </div>
+</div>
+{% include 'partials/footer.html' %}

@@ -1,0 +1,48 @@
+{% include 'partials/header.html' %}
+<h1>Attendance Records</h1>
+<div class="card">
+  <form method="GET" action="/attendance" class="inline-form filter-form">
+    <div class="form-group">
+      <label for="section_id">Section</label>
+      <select id="section_id" name="section_id">
+        <option value="">-- Select --</option>
+        {% for s in sections %}
+          <option value="{{ s.id }}" {% if s.id == section_id %}selected{% endif %}>{{ s.name }} — {{ s.subject_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="date">Date</label>
+      <input type="date" id="date" name="date" value="{{ date }}">
+    </div>
+    <button type="submit" class="btn btn-primary">View</button>
+    {% if section_id %}
+      <a href="/attendance/take/{{ section_id }}" class="btn btn-success">Take Attendance</a>
+      <a href="/attendance/scan-page/{{ section_id }}" class="btn btn-secondary">Scan QR</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if section_id %}
+<div class="card">
+  <h2>Records for {{ date }}</h2>
+  {% if records|length == 0 %}
+    <p class="empty-state">No attendance records for this date.</p>
+    <a href="/attendance/take/{{ section_id }}" class="btn btn-primary">Take Attendance Now</a>
+  {% else %}
+    <div class="list">
+      {% for a in records %}
+        <div class="list-item">
+          <div>
+            <strong>{{ a.student_name }}</strong>
+            <span class="badge">{{ a.student_id }}</span>
+          </div>
+          <span class="status status-{{ a.status }}">{{ a.status }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <a href="/attendance/take/{{ section_id }}" class="btn btn-primary">Edit Attendance</a>
+  {% endif %}
+</div>
+{% endif %}
+{% include 'partials/footer.html' %}

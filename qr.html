@@ -1,0 +1,14 @@
+{% include 'partials/header.html' %}
+<div class="qr-page">
+  <div class="card qr-card">
+    <h1>{{ student.name }}</h1>
+    <p class="text-muted">ID: {{ student.student_id }} | {{ student.section_name }}</p>
+    <div class="qr-code">
+      {{ qr_svg | safe }}
+    </div>
+    <p class="text-muted">Ask student to scan this QR code to mark attendance.</p>
+    <a href="/students" class="btn btn-secondary">Back to Students</a>
+    <button onclick="window.print()" class="btn btn-primary">Print QR</button>
+  </div>
+</div>
+{% include 'partials/footer.html' %}
